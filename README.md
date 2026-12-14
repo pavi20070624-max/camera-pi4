@@ -1,6 +1,6 @@
-## Name:
-## Reg No:
-# Experiment ___: Real-Time Image Processing and Object Detection Using DroidCam and Raspberry Pi 4
+## Name:PAVITHRA S
+## Reg No: 212225040298
+# Experiment 6: Real-Time Image Processing and Object Detection Using DroidCam and Raspberry Pi 4
 The three sub-experiments are:
 
 a. Grayscale Image Conversion – Convert the live camera video into grayscale images.
@@ -58,10 +58,61 @@ Grayscale conversion reduces image complexity and processing requirements. It is
 12. Release the camera and close all OpenCV windows.
 
 # Output
-* Python Code
-* Circuit Connection
+* Python Code:
+```
+import cv2
+
+url = "http://172.17.145.145:4747/video"
+cap = cv2.VideoCapture(url)
+
+if not cap.isOpened():
+    print("Camera connection failed")
+    exit()
+
+print("Camera connected")
+
+previous_frame = None
+
+while True:
+    ret, frame = cap.read()
+
+    if not ret:
+        print("Frame not received")
+        break
+
+    frame = cv2.resize(frame, (320, 240))
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    if previous_frame is None:
+        previous_frame = gray.copy()
+        continue
+
+    difference = cv2.absdiff(previous_frame, gray)
+    change = difference.mean()
+
+    if change > 5:
+        status = "Motion Detected"
+    else:
+        status = "No Motion"
+
+    previous_frame = gray.copy()
+
+    cv2.putText(gray, status, (10, 30),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, 255, 2)
+
+    cv2.imshow("Motion Detection", gray)
+
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+``` 
 * Code execution output
-# Result
+ <img width="720" height="1280" alt="image" src="https://github.com/user-attachments/assets/fb44dc5f-2245-4af8-b1d8-b57cb39c2b90" />
+ 
+# Result:
+The motion detection system was successfully implemented using DroidCam, Raspberry Pi 4, and OpenCV. The system captured consecutive video frames, compared the grayscale images, and identified movement based on changes in pixel intensity. Motion detection was performed locally on Raspberry Pi 4, demonstrating the application of edge computing in video surveillance.
 The live video stream from the Android smartphone was successfully captured using DroidCam and processed on Raspberry Pi 4. The colour video frames were converted into grayscale images using OpenCV and displayed in real time.
 
 # Experiment b: Motion Detection Using DroidCam and Raspberry Pi 4
@@ -133,9 +184,59 @@ Step 4: Execute the program
 7. Stop the movement and observe the output.
 
 # Output
-* Python Code
-* Circuit Connection
-* Code execution output
+* Python Code:
+```
+import cv2
+
+url = "http://172.17.145.145:4747/video"
+cap = cv2.VideoCapture(url)
+
+if not cap.isOpened():
+    print("Camera connection failed")
+    exit()
+
+print("Camera connected")
+
+previous_frame = None
+
+while True:
+    ret, frame = cap.read()
+
+    if not ret:
+        print("Frame not received")
+        break
+
+    frame = cv2.resize(frame, (320, 240))
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    if previous_frame is None:
+        previous_frame = gray.copy()
+        continue
+
+    difference = cv2.absdiff(previous_frame, gray)
+    change = difference.mean()
+
+    if change > 5:
+        status = "Motion Detected"
+    else:
+        status = "No Motion"
+
+    previous_frame = gray.copy()
+
+    cv2.putText(gray, status, (10, 30),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, 255, 2)
+
+    cv2.imshow("Motion Detection", gray)
+
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+``` 
+* Code execution output:
+<img width="720" height="1280" alt="image" src="https://github.com/user-attachments/assets/d7a7d422-9ce2-452f-ab56-6caedfc883db" />
+ 
 # Result
 The motion detection system was successfully implemented using DroidCam, Raspberry Pi 4, and OpenCV. The system captured consecutive video frames, compared the grayscale images, and identified movement based on changes in pixel intensity. Motion detection was performed locally on Raspberry Pi 4, demonstrating the application of edge computing in video surveillance.
 
@@ -211,8 +312,54 @@ Step 5: Execute the program
 7. Press the q key to terminate the program.
 
 # Output
-* Python Code
-* Circuit Connection
-* Code execution output
+* Python Code:
+```
+import cv2
+
+url = "http://172.17.145.145:4747/video"
+cap = cv2.VideoCapture(url)
+
+if not cap.isOpened():
+    print("Camera connection failed")
+    exit()
+
+print("Camera connected")
+
+hog = cv2.HOGDescriptor()
+hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
+
+while True:
+    ret, frame = cap.read()
+
+    if not ret:
+        print("Frame not received")
+        break
+
+    frame = cv2.resize(frame, (320, 240))
+
+    persons, weights = hog.detectMultiScale(
+        frame, winStride=(4, 4),
+        padding=(8, 8), scale=1.05
+    )
+
+    for (x, y, w, h) in persons:
+        cv2.rectangle(frame, (x, y),
+                      (x+w, y+h), (0, 255, 0), 2)
+
+        cv2.putText(frame, "Person", (x, max(15, y-10)),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6, (0, 255, 0), 2)
+
+    cv2.imshow("Person Detection", frame)
+
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+```
+* Code execution output:
+ <img width="720" height="1280" alt="image" src="https://github.com/user-attachments/assets/ad65821d-4266-4606-a7e3-8b28a22a598b" />
+ 
 # Result
 The person detection system was successfully implemented using DroidCam, Raspberry Pi 4, and OpenCV. The live video stream was captured and processed using the pre-trained HOG and SVM-based person detection algorithm. Human figures detected in the video were highlighted using rectangular bounding boxes, demonstrating the application of edge computing in real-time human detection.
